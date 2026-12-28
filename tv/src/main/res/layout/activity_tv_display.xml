@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tvRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0A0A"
+    android:orientation="vertical"
+    android:paddingStart="44dp"
+    android:paddingEnd="44dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="Turner's Post Crest"
+            android:src="@drawable/ic_turner_crest_img" />
+
+        <TextView
+            android:id="@+id/tvBrand"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:letterSpacing="0.08"
+            android:text="TURNER'S POST"
+            android:textColor="#D8D8D8"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvConnStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AUTO-LINK READY"
+            android:textColor="#A0A0A0"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/topGoldLine"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="10dp"
+        android:background="#D4A637" />
+
+    <TextView
+        android:id="@+id/tvSenderHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-black"
+        android:maxLines="1"
+        android:text="READY FOR BRIAN'S PHONE"
+        android:textColor="#F5C542"
+        android:textSize="44sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvChunkText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.12"
+            android:text="TAP GREEN ON PHONE\nTO READ YOUR POST"
+            android:textColor="#FFFFFF"
+            app:autoSizeMaxTextSize="108sp"
+            app:autoSizeMinTextSize="36sp"
+            app:autoSizeStepGranularity="4sp"
+            app:autoSizeTextType="uniform" />
+    </FrameLayout>
+
+    <View
+        android:id="@+id/bottomGoldLine"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginBottom="12dp"
+        android:background="#D4A637" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_green"
+            android:fontFamily="sans-serif-bold"
+            android:paddingStart="20dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="8dp"
+            android:text="STANDBY"
+            android:textColor="#0A0A0A"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tvFooterHint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="HANDSHAKE ACTIVE"
+            android:textColor="#CCCCCC"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+</LinearLayout>

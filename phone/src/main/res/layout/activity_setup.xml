@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#111111"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kyle's One-Time Setup Checklist"
+            android:textColor="#F5C542"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtStatusReport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="monospace"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnGrantPermissions"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#1565C0"
+            android:text="1. Grant Mic, SMS, Contacts, Wi-Fi"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnNotificationAccess"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#1565C0"
+            android:text="2. Enable Notification Access"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnBatteryUnrestricted"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#1565C0"
+            android:text="3. Disable Battery Optimization"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnTestVoiceAndTv"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#00C853"
+            android:text="4. Test Emma Voice + Firestick TV"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnInjectDemoMessages"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#FF6D00"
+            android:text="5. Load 2 Test Messages (Normal + Scam)"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/btnBackToCockpit"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="#333333"
+            android:text="Return to Brian's Screen"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</ScrollView>

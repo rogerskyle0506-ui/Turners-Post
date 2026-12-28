@@ -1,0 +1,12 @@
+.gradle/
+build/
+*/build/
+.idea/
+*.iml
+local.properties
+phone/libs/*.aar
+phone/src/main/assets/kokoro-en-v0_19/
+phone/src/main/assets/asr-en-20m/
+*.apk
+*.keystore
+*.jks

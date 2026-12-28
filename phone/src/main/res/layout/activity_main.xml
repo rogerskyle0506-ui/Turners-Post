@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0A0A"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:id="@+id/cockpitLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/headerBadge"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:contentDescription="Turner's Post Emblem"
+                android:src="@drawable/ic_turner_crest" />
+
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:letterSpacing="0.08"
+                android:text="TURNER'S POST"
+                android:textColor="#D8D8D8"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnTopSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_switch_green"
+            android:fontFamily="sans-serif-black"
+            android:stateListAnimator="@null"
+            android:text="READ"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="64sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:background="#0A0A0A" />
+
+        <Button
+            android:id="@+id/btnBottomSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_switch_red"
+            android:fontFamily="sans-serif-black"
+            android:stateListAnimator="@null"
+            android:text="DONE"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="64sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/scamOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_switch_orange"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:text="SCAM\nWARNING"
+                android:textColor="#0A0A0A"
+                android:textSize="58sp" />
+
+            <TextView
+                android:id="@+id/txtScamSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="TAP SCREEN FOR NEXT"
+                android:textColor="#1A1A1A"
+                android:textSize="26sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>
