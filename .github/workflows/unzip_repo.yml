@@ -1,0 +1,161 @@
+name: Unzip Repo Archive
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ftap-unzip-repo
+  cancel-in-progress: false
+
+jobs:
+  unzip-and-trigger:
+    runs-on: ubuntu-latest
+    # Never re-run on our own extraction/cleanup commit after unpacking the zip
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.actor != 'github-actions[bot]' &&
+       !contains(github.event.head_commit.message, '[skip ci]') &&
+       !startsWith(github.event.head_commit.message, 'chore: extract'))
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.WORKFLOW_PAT || github.token }}
+          fetch-depth: 0
+
+      - name: Force-Extract & Overwrite All Root ZIP Archives
+        id: extract
+        run: |
+          set -euo pipefail
+
+          mapfile -t ZIP_FILES < <(find . -maxdepth 1 -type f -name '*.zip' -printf '%f\n' | sort)
+          if [ "${#ZIP_FILES[@]}" -eq 0 ]; then
+            echo "No .zip archives found in repository root. Skipping extraction."
+            echo "extracted=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Back up manual clean_repo.yml so it is never lost
+          if [ -f ".github/workflows/clean_repo.yml" ]; then
+            cp -f ".github/workflows/clean_repo.yml" "$RUNNER_TEMP/clean_repo.yml.bak"
+          fi
+
+          EXTRACTED_LIST=""
+          TOTAL_REPLACED=0
+          TOTAL_ADDED=0
+
+          for ZIP_FILE in "${ZIP_FILES[@]}"; do
+            echo "=== Force-extracting archive: $ZIP_FILE ==="
+            STAGE_DIR="$RUNNER_TEMP/unzip_stage"
+            rm -rf "$STAGE_DIR"
+            mkdir -p "$STAGE_DIR"
+
+            unzip -oq "$ZIP_FILE" -d "$STAGE_DIR"
+
+            # Delete each matching destination path first, then copy fresh file into place
+            # (guarantees 100% overwrite regardless of existing permissions, timestamps, or symlinks)
+            while IFS= read -r -d '' SRC_FILE; do
+              REL_PATH="${SRC_FILE#"$STAGE_DIR/"}"
+              # Safety: never allow writing into .git or parent paths
+              case "$REL_PATH" in
+                .git|.git/*|../*|*/../*)
+                  echo "Skipping unsafe path: $REL_PATH"
+                  continue
+                  ;;
+              esac
+
+              DEST_DIR="$(dirname "./$REL_PATH")"
+              mkdir -p "$DEST_DIR"
+
+              if [ -e "./$REL_PATH" ] || [ -L "./$REL_PATH" ]; then
+                rm -rf "./$REL_PATH"
+                TOTAL_REPLACED=$((TOTAL_REPLACED + 1))
+              else
+                TOTAL_ADDED=$((TOTAL_ADDED + 1))
+              fi
+
+              cp -f "$SRC_FILE" "./$REL_PATH"
+            done < <(find "$STAGE_DIR" -type f -print0)
+
+            rm -rf "$STAGE_DIR"
+
+            if [ -z "$EXTRACTED_LIST" ]; then
+              EXTRACTED_LIST="$ZIP_FILE"
+            else
+              EXTRACTED_LIST="$EXTRACTED_LIST + $ZIP_FILE"
+            fi
+          done
+
+          rm -f ./*.zip
+
+          # Remove any duplicate legacy hyphenated unzip-repo.yml so unzip can never fire twice
+          if [ -f ".github/workflows/unzip_repo.yml" ] && [ -f ".github/workflows/unzip-repo.yml" ]; then
+            echo "Removing duplicate .github/workflows/unzip-repo.yml..."
+            rm -f ".github/workflows/unzip-repo.yml"
+          fi
+
+          # Ensure manual clean_repo.yml remains intact
+          if [ -f "$RUNNER_TEMP/clean_repo.yml.bak" ] && [ ! -f ".github/workflows/clean_repo.yml" ]; then
+            mkdir -p .github/workflows
+            cp -f "$RUNNER_TEMP/clean_repo.yml.bak" ".github/workflows/clean_repo.yml"
+          fi
+
+          echo "Force-overwrite complete: $TOTAL_REPLACED existing file(s) replaced, $TOTAL_ADDED new file(s) added."
+          echo "extracted=true" >> "$GITHUB_OUTPUT"
+          echo "zip_name=$EXTRACTED_LIST" >> "$GITHUB_OUTPUT"
+
+      - name: Commit & Push Overwritten Files
+        if: steps.extract.outputs.extracted == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No content differences found after force-overwrite."
+            exit 0
+          fi
+
+          echo "Files staged for commit (M=overwritten, A=added, D=removed):"
+          git status --short | head -n 100
+
+          git commit -m "chore: extract ${{ steps.extract.outputs.zip_name }} [skip ci]"
+
+          if ! git push origin HEAD; then
+            echo "Initial push rejected (likely workflow-file permission restriction without WORKFLOW_PAT)."
+            echo "Retrying push with all app/art/docs overwrites while keeping existing .github/workflows/..."
+            git reset --soft HEAD~1
+            git restore --staged .github/workflows/ || true
+            git checkout HEAD -- .github/workflows/ || true
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: extract ${{ steps.extract.outputs.zip_name }} (app files) [skip ci]"
+              git push origin HEAD
+            fi
+          fi
+
+      - name: Run Weekly Slang Scout
+        if: steps.extract.outputs.extracted == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f ".github/workflows/slang_scout.yml" ]; then
+            echo "slang_scout.yml not present yet (waiting for app archive). Skipping pipeline dispatch."
+            exit 0
+          fi
+          # Brief pause so GitHub registers any newly unpacked workflow files before dispatch
+          sleep 5
+          echo "Dispatching slang_scout.yml on branch $GITHUB_REF_NAME..."
+          gh workflow run slang_scout.yml --ref "$GITHUB_REF_NAME"
