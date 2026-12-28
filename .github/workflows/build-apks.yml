@@ -1,0 +1,95 @@
+name: Build Turner's Post APKs (Pixel 10 Pro + Fire OS 7 Stick)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Run Shared Unit Tests (Ontario Scam Shield + FlatJson + Teleprompter Chunker)
+        run: gradle :shared:test --stacktrace
+
+      - name: Download Verified Sherpa-ONNX v1.12.39 AAR (Built-In espeak-ng)
+        run: |
+          mkdir -p phone/libs
+          curl -fL --retry 3 \
+            -o phone/libs/sherpa-onnx-1.12.39.aar \
+            "https://huggingface.co/csukuangfj2/sherpa-onnx-libs/resolve/main/android/aar/sherpa-onnx-1.12.39.aar"
+          ls -lh phone/libs/
+
+      - name: Download & Pack Kokoro English v0.19 (Emma bf_emma FP32 - Fast & Glitch-Free)
+        run: |
+          mkdir -p /tmp/models phone/src/main/assets
+          curl -fL --retry 3 \
+            -o /tmp/models/kokoro-en-v0_19.tar.bz2 \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2"
+          tar -xjf /tmp/models/kokoro-en-v0_19.tar.bz2 -C phone/src/main/assets/
+          test -f phone/src/main/assets/kokoro-en-v0_19/model.onnx
+          test -f phone/src/main/assets/kokoro-en-v0_19/voices.bin
+          test -f phone/src/main/assets/kokoro-en-v0_19/tokens.txt
+          test -d phone/src/main/assets/kokoro-en-v0_19/espeak-ng-data
+          rm -f /tmp/models/kokoro-en-v0_19.tar.bz2
+
+      - name: Download & Pack Streaming English Zipformer 20M (Offline Speech-to-Text)
+        run: |
+          mkdir -p /tmp/models phone/src/main/assets/asr-en-20m
+          curl -fL --retry 3 \
+            -o /tmp/models/asr.tar.bz2 \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17.tar.bz2"
+          tar -xjf /tmp/models/asr.tar.bz2 -C /tmp/models/
+          SRC="/tmp/models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17"
+          if [ -f "$SRC/encoder-epoch-99-avg-1.int8.onnx" ]; then
+            cp "$SRC/encoder-epoch-99-avg-1.int8.onnx" phone/src/main/assets/asr-en-20m/encoder.onnx
+          else
+            cp "$SRC/encoder-epoch-99-avg-1.onnx" phone/src/main/assets/asr-en-20m/encoder.onnx
+          fi
+          if [ -f "$SRC/decoder-epoch-99-avg-1.int8.onnx" ]; then
+            cp "$SRC/decoder-epoch-99-avg-1.int8.onnx" phone/src/main/assets/asr-en-20m/decoder.onnx
+          else
+            cp "$SRC/decoder-epoch-99-avg-1.onnx" phone/src/main/assets/asr-en-20m/decoder.onnx
+          fi
+          if [ -f "$SRC/joiner-epoch-99-avg-1.int8.onnx" ]; then
+            cp "$SRC/joiner-epoch-99-avg-1.int8.onnx" phone/src/main/assets/asr-en-20m/joiner.onnx
+          else
+            cp "$SRC/joiner-epoch-99-avg-1.onnx" phone/src/main/assets/asr-en-20m/joiner.onnx
+          fi
+          cp "$SRC/tokens.txt" phone/src/main/assets/asr-en-20m/tokens.txt
+          test -f phone/src/main/assets/asr-en-20m/encoder.onnx
+          test -f phone/src/main/assets/asr-en-20m/decoder.onnx
+          test -f phone/src/main/assets/asr-en-20m/joiner.onnx
+          test -f phone/src/main/assets/asr-en-20m/tokens.txt
+          rm -rf /tmp/models
+          ls -lh phone/src/main/assets/asr-en-20m/
+
+      - name: Build TurnersPost-Phone.apk & TurnersPost-TV.apk
+        run: |
+          gradle :phone:assembleRelease :tv:assembleRelease --stacktrace
+          mkdir -p dist
+          cp phone/build/outputs/apk/release/phone-release.apk dist/TurnersPost-Phone.apk
+          cp tv/build/outputs/apk/release/tv-release.apk       dist/TurnersPost-TV.apk
+          ls -lh dist/
+
+      - name: Upload Sideload-Ready APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurnersPost-APKs
+          path: dist/*.apk
+          retention-days: 30
