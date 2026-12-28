@@ -1,6 +1,6 @@
 name: Unzip Source Archive
 
-# Automatically unpacks any uploaded *.zip (e.g. sandors-mirrorcast-v3.zip)
+# Automatically unpacks any uploaded *.zip (e.g. TurnersPost-v1.0.2-Final.zip)
 # at the repository root, removes the archive, commits the extracted files
 # with [skip ci], and immediately triggers build-apks.yml.
 # Always skips .github/workflows/* because GitHub blocks GITHUB_TOKEN from
@@ -40,9 +40,9 @@ jobs:
 
           root = Path(".").resolve()
           preferred = [
-              root / "sandors-mirrorcast-v3.zip",
-              root / "sandors-mirrorcast-v2.zip",
-              root / "sandors-mirrorcast-source.zip",
+              root / "TurnersPost-v1.0.2-Final.zip",
+              root / "TurnersPost-v1.0.2-Final.zip",
+              root / "TurnersPost-v1.0.2-Final.zip",
           ]
           archive = next((p for p in preferred if p.is_file()), None)
           if archive is None:
@@ -72,11 +72,6 @@ jobs:
                       print(f"Skipping workflow file from zip: {info.filename}")
                       continue
                   zf.extract(info, root)
-
-          for script in (root / "SandorsSender" / "gradlew", root / "SandorsReceiver" / "gradlew"):
-              if not script.is_file():
-                  raise SystemExit(f"Expected {script} after unpack")
-              script.chmod(0o755)
 
           archive.unlink()
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
